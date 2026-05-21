@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- TN map outline, white fill, centered in adaptive icon safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 22,10 L 58,7 L 87,12 L 91,27 L 93,44 L 91,59 L 87,73 L 80,84 L 69,94 L 57,106 L 46,94 L 37,84 L 29,72 L 23,58 L 21,44 L 22,29 Z" />
+
+    <!-- Yellow dot marking Chennai (capital) -->
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M 87,12 m -3,0 a 3,3 0 1,0 6,0 a 3,3 0 1,0 -6,0" />
+
+</vector>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Simplified outline of Tamil Nadu state map.
+    Viewport 100x100. Clockwise from NW corner.
+    Key landmarks:
+      NE  (83,11) = Chennai area
+      Tip (54,99) = Kanyakumari (southernmost point)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Tamil Nadu map outline — white fill -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#00000000"
+        android:pathData="
+          M 20,10
+          L 55,7
+          L 83,11
+          L 87,25
+          L 89,41
+          L 87,55
+          L 83,68
+          L 76,79
+          L 65,89
+          L 54,99
+          L 43,89
+          L 34,79
+          L 26,67
+          L 21,54
+          L 19,41
+          L 20,27
+          Z" />
+
+    <!-- Small dot marking Chennai (capital) -->
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M 83,11 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+
+</vector>
