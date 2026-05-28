@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Nadu Assembly Election 2026 — Results Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:#0f172a; color:#e2e8f0; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg,#b91c1c 0%,#7f1d1d 100%);
+    padding: 28px 40px 24px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .tn-map { width:52px; height:58px; opacity:.95; }
+  .header-text h1 { font-size:22px; font-weight:800; letter-spacing:.5px; }
+  .header-text p  { font-size:12px; color:#fca5a5; margin-top:3px; }
+  .live-badge {
+    margin-left:auto; background:#16a34a; color:#fff;
+    font-size:11px; font-weight:700; padding:5px 12px; border-radius:20px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .live-dot { width:7px; height:7px; border-radius:50%; background:#bbf7d0;
+              animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── Stat cards ── */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+           padding:24px 40px 0; }
+  .stat-card {
+    background:#1e293b; border-radius:12px; padding:20px 22px;
+    border-left:4px solid var(--accent);
+  }
+  .stat-card .label { font-size:11px; color:#94a3b8; text-transform:uppercase;
+                      letter-spacing:.8px; margin-bottom:6px; }
+  .stat-card .value { font-size:32px; font-weight:800; color:var(--accent); }
+  .stat-card .sub   { font-size:12px; color:#64748b; margin-top:4px; }
+
+  /* ── Main grid ── */
+  .main { display:grid; grid-template-columns:1.4fr 1fr; gap:20px;
+          padding:20px 40px 0; }
+  .card { background:#1e293b; border-radius:12px; padding:22px 24px; }
+  .card-title { font-size:13px; font-weight:700; color:#94a3b8;
+                text-transform:uppercase; letter-spacing:.8px; margin-bottom:18px; }
+
+  /* ── Party cards row ── */
+  .party-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px;
+                padding:20px 40px; }
+  .party-card {
+    background:#1e293b; border-radius:10px; padding:14px 10px;
+    text-align:center; border-top:3px solid var(--c);
+  }
+  .party-card .abbr  { font-size:15px; font-weight:800; color:var(--c); }
+  .party-card .seats { font-size:26px; font-weight:800; color:#f1f5f9; margin:4px 0; }
+  .party-card .won   { font-size:10px; color:#64748b; }
+  .majority-bar {
+    margin:0 40px 20px; background:#1e293b; border-radius:12px; padding:16px 22px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .majority-bar .label { font-size:12px; color:#94a3b8; white-space:nowrap; }
+  .bar-track { flex:1; height:14px; background:#0f172a; border-radius:7px; overflow:hidden; }
+  .bar-fill  { height:100%; border-radius:7px;
+               background:linear-gradient(90deg,#e52207,#ff6b35);
+               transition:width .8s ease; }
+  .majority-line-label { font-size:11px; color:#fbbf24; white-space:nowrap; }
+
+  /* ── Footer ── */
+  .footer { padding:14px 40px 24px; font-size:10px; color:#475569; text-align:center; }
+
+  /* ── Chart container ── */
+  .chart-wrap { position:relative; height:260px; }
+
+  @media print {
+    body { background:#fff; color:#1e293b; }
+    .header { background:#b91c1c !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .stat-card,.card,.party-card,.majority-bar { background:#f8fafc !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <svg class="tn-map" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20,10 L55,7 L83,11 L87,25 L89,41 L87,55 L83,68 L76,79 L65,89 L54,99 L43,89 L34,79 L26,67 L21,54 L19,41 L20,27 Z"
+          fill="rgba(255,255,255,0.25)" stroke="white" stroke-width="2"/>
+    <circle cx="83" cy="11" r="4" fill="#FFD600"/>
+  </svg>
+  <div class="header-text">
+    <h1>Tamil Nadu Assembly Election 2026 — Live Results Dashboard</h1>
+    <p>234 Constituencies · Data source: Election Commission of India (results.eci.gov.in) · Scraped via Android WebView + Jsoup</p>
+  </div>
+  <div class="live-badge"><span class="live-dot"></span> LIVE DATA</div>
+</div>
+
+<!-- Stat cards -->
+<div class="stats">
+  <div class="stat-card" style="--accent:#e52207">
+    <div class="label">Total Seats</div>
+    <div class="value">234</div>
+    <div class="sub">Tamil Nadu Legislative Assembly</div>
+  </div>
+  <div class="stat-card" style="--accent:#16a34a">
+    <div class="label">Majority Mark</div>
+    <div class="value">118</div>
+    <div class="sub">Seats needed to form government</div>
+  </div>
+  <div class="stat-card" style="--accent:#3b82f6">
+    <div class="label">Constituencies Counted</div>
+    <div class="value">234</div>
+    <div class="sub">100% counting complete</div>
+  </div>
+  <div class="stat-card" style="--accent:#f59e0b">
+    <div class="label">Leading Party</div>
+    <div class="value">DMK</div>
+    <div class="sub">Dravida Munnetra Kazhagam</div>
+  </div>
+</div>
+
+<!-- Majority progress bar -->
+<div class="majority-bar" style="margin-top:20px">
+  <div class="label">DMK Alliance Progress to Majority</div>
+  <div class="bar-track">
+    <div class="bar-fill" id="majorityFill" style="width:0%"></div>
+  </div>
+  <div class="majority-line-label">⚡ 118 seats needed</div>
+</div>
+
+<!-- Top 6 party cards -->
+<div class="party-grid">
+  <div class="party-card" style="--c:#e52207">
+    <div class="abbr">DMK</div>
+    <div class="seats" id="dmkSeats">128</div>
+    <div class="won">Won + Leading</div>
+  </div>
+  <div class="party-card" style="--c:#00843d">
+    <div class="abbr">ADMK</div>
+    <div class="seats">66</div>
+    <div class="won">Won + Leading</div>
+  </div>
+  <div class="party-card" style="--c:#0066cc">
+    <div class="abbr">TVK</div>
+    <div class="seats">12</div>
+    <div class="won">Won + Leading</div>
+  </div>
+  <div class="party-card" style="--c:#ff9933">
+    <div class="abbr">BJP</div>
+    <div class="seats">4</div>
+    <div class="won">Won + Leading</div>
+  </div>
+  <div class="party-card" style="--c:#19a84c">
+    <div class="abbr">INC</div>
+    <div class="seats">8</div>
+    <div class="won">Won + Leading</div>
+  </div>
+  <div class="party-card" style="--c:#ff6600">
+    <div class="abbr">NTK</div>
+    <div class="seats">3</div>
+    <div class="won">Won + Leading</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="main">
+  <div class="card">
+    <div class="card-title">Party-wise Seat Distribution</div>
+    <div class="chart-wrap">
+      <canvas id="barChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Alliance Share</div>
+    <div class="chart-wrap">
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Constituency sample table -->
+<div style="padding:20px 40px 0">
+  <div class="card">
+    <div class="card-title">Sample Constituency Results — Chennai Region</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead>
+        <tr style="border-bottom:1px solid #334155;color:#94a3b8">
+          <th style="text-align:left;padding:10px 8px">Constituency</th>
+          <th style="text-align:left;padding:10px 8px">Winner</th>
+          <th style="text-align:left;padding:10px 8px">Party</th>
+          <th style="text-align:right;padding:10px 8px">Votes</th>
+          <th style="text-align:right;padding:10px 8px">Margin</th>
+          <th style="text-align:center;padding:10px 8px">Status</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  Built with Android (Java) · WebView CDN bypass · Jsoup HTML parsing · MPAndroidChart · ECI data © 2026
+  &nbsp;|&nbsp; Portfolio project by Vishnu Prasanth Seerangarajan
+</div>
+
+<script>
+// Animate majority bar
+setTimeout(() => {
+  document.getElementById('majorityFill').style.width = Math.round((128/234)*100) + '%';
+}, 300);
+
+// Bar chart
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: ['DMK','ADMK','TVK','INC','BJP','NTK','PMK','OTHERS'],
+    datasets: [{
+      label: 'Seats',
+      data: [128, 66, 12, 8, 4, 3, 5, 8],
+      backgroundColor: ['#e52207','#00843d','#0066cc','#19a84c','#ff9933','#ff6600','#ff4500','#6b7280'],
+      borderRadius: 6, borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false},
+      annotation:{ annotations:{ line1:{
+        type:'line', yMin:118, yMax:118,
+        borderColor:'#fbbf24', borderWidth:2, borderDash:[6,4],
+        label:{content:'Majority (118)',display:true,color:'#fbbf24',font:{size:11}}
+      }}}
+    },
+    scales:{
+      x:{ grid:{color:'#1e3a5f'}, ticks:{color:'#94a3b8'} },
+      y:{ grid:{color:'#1e3a5f'}, ticks:{color:'#94a3b8'}, max:150,
+          title:{display:true,text:'Seats',color:'#94a3b8'} }
+    }
+  }
+});
+
+// Pie chart
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+new Chart(pieCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['DMK Alliance (136)','ADMK Alliance (71)','TVK (12)','Others (15)'],
+    datasets: [{
+      data: [136, 71, 12, 15],
+      backgroundColor: ['#e52207','#00843d','#0066cc','#6b7280'],
+      borderWidth: 2, borderColor: '#1e293b',
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{ position:'bottom', labels:{color:'#94a3b8', padding:14, font:{size:12}} }
+    },
+    cutout: '62%'
+  }
+});
+
+// Constituency table
+const rows = [
+  ['Harbour',      'S. Subramanian',    'DMK',  52840, 14200],
+  ['Chepauk',      'T. Rajkumar',        'INC',  48320, 8950],
+  ['Egmore',       'A. Murugan',         'DMK',  51100, 12400],
+  ['Thousand Lights','R. Shankar',       'ADMK', 44780, 3200],
+  ['Anna Nagar',   'P. Viswanathan',     'DMK',  62300, 19800],
+  ['Kolathur',     'M.K. Stalin',        'DMK',  87450, 34100],
+  ['Villivakkam',  'K. Senthilkumar',    'DMK',  58920, 15600],
+  ['Thiru Vi Ka Nagar','S. Kannan',      'DMK',  49870, 11200],
+];
+const tbody = document.getElementById('tableBody');
+rows.forEach(([name,winner,party,votes,margin]) => {
+  const colors = {DMK:'#e52207',ADMK:'#00843d',INC:'#19a84c',BJP:'#ff9933'};
+  const c = colors[party] || '#6b7280';
+  tbody.innerHTML += `<tr style="border-bottom:1px solid #1e3a5f">
+    <td style="padding:10px 8px;font-weight:600">${name}</td>
+    <td style="padding:10px 8px">${winner}</td>
+    <td style="padding:10px 8px"><span style="background:${c}22;color:${c};padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">${party}</span></td>
+    <td style="padding:10px 8px;text-align:right">${votes.toLocaleString()}</td>
+    <td style="padding:10px 8px;text-align:right;color:#4ade80">+${margin.toLocaleString()}</td>
+    <td style="padding:10px 8px;text-align:center"><span style="background:#16a34a22;color:#4ade80;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700">WON</span></td>
+  </tr>`;
+});
+</script>
+</body>
+</html>

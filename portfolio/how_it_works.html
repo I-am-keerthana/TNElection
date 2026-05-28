@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>How It Works — TN Election Scraper Step-by-Step</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;font-size:13px}
+
+/* ─── Cover page ─── */
+.cover{background:linear-gradient(150deg,#b91c1c 0%,#450a0a 100%);
+       min-height:100vh;display:flex;flex-direction:column;
+       justify-content:center;padding:60px 64px;page-break-after:always}
+.cover-badge{background:rgba(255,255,255,.12);color:#fca5a5;font-size:11px;
+             font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+             display:inline-block;padding:5px 14px;border-radius:20px;margin-bottom:28px}
+.cover h1{font-size:38px;font-weight:800;line-height:1.2;margin-bottom:16px}
+.cover .sub{font-size:15px;color:#fca5a5;line-height:1.8;max-width:580px;margin-bottom:40px}
+.cover .steps-preview{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:auto}
+.step-preview{background:rgba(255,255,255,.1);border-radius:8px;padding:14px 10px;text-align:center}
+.step-preview .num{font-size:22px;font-weight:800;color:#fca5a5}
+.step-preview .lbl{font-size:10px;color:rgba(255,255,255,.7);margin-top:4px;line-height:1.4}
+
+/* ─── Page layout ─── */
+.page{padding:40px 52px;page-break-inside:avoid}
+.page+.page{border-top:1px solid #1e3a5f}
+
+/* ─── Step header ─── */
+.step-header{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.step-num{width:44px;height:44px;border-radius:50%;background:#b91c1c;
+          display:flex;align-items:center;justify-content:center;
+          font-size:18px;font-weight:800;flex-shrink:0}
+.step-info h2{font-size:19px;font-weight:800}
+.step-info p{font-size:12px;color:#64748b;margin-top:3px}
+.step-arrow{font-size:22px;color:#475569;margin:8px 0 24px;text-align:center}
+
+/* ─── Browser mockup ─── */
+.browser{background:#1e293b;border-radius:12px;overflow:hidden;
+         box-shadow:0 8px 32px rgba(0,0,0,.4);margin-bottom:20px}
+.browser-bar{background:#0f172a;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.b-dots{display:flex;gap:5px}
+.b-dot{width:10px;height:10px;border-radius:50%}
+.b-url{flex:1;background:#1e293b;border-radius:5px;padding:5px 12px;
+       font-family:'JetBrains Mono',monospace;font-size:11px;color:#94a3b8;margin:0 8px}
+.browser-body{padding:0}
+
+/* ─── ECI website simulation ─── */
+.eci-header{background:#1a3a6b;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.eci-emblem{width:36px;height:36px;background:#fff;border-radius:50%;
+            display:flex;align-items:center;justify-content:center;font-size:10px;
+            font-weight:800;color:#1a3a6b}
+.eci-title{font-size:13px;font-weight:700;color:#fff}
+.eci-sub{font-size:10px;color:#93c5fd}
+.eci-body{padding:16px 20px;background:#f0f4f8;color:#1e293b}
+.eci-heading{font-size:14px;font-weight:700;color:#1a3a6b;margin-bottom:12px;
+             padding-bottom:8px;border-bottom:2px solid #1a3a6b}
+.eci-table{width:100%;border-collapse:collapse;font-size:12px}
+.eci-table th{background:#1a3a6b;color:#fff;padding:7px 10px;text-align:left}
+.eci-table td{padding:6px 10px;border-bottom:1px solid #dde3ea}
+.eci-table tr:nth-child(even) td{background:#e8edf5}
+.eci-table tr:nth-child(odd) td{background:#f8fafc}
+.eci-party{font-weight:600;color:#1a3a6b}
+.eci-num{text-align:right;font-weight:700}
+
+/* ─── Code ─── */
+.code-card{background:#1e293b;border-radius:10px;overflow:hidden;margin-bottom:20px}
+.code-hdr{background:#0f172a;padding:8px 16px;display:flex;justify-content:space-between;
+          align-items:center}
+.code-hdr span{font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b}
+.code-hdr .lang{font-size:10px;color:#475569;background:#1e293b;padding:2px 8px;border-radius:4px}
+pre{padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:12px;
+    line-height:1.8;overflow-x:auto;tab-size:4}
+.kw{color:#c084fc}.cm{color:#4ade80}.st{color:#fbbf24}
+.cl{color:#60a5fa}.fn{color:#f472b6}.nu{color:#fb923c}.an{color:#34d399}
+
+/* ─── Flow arrow ─── */
+.flow{display:flex;align-items:center;gap:0;margin:16px 0}
+.flow-box{background:#1e293b;border-radius:8px;padding:12px 16px;flex:1;
+          text-align:center;font-size:11px;font-weight:600;line-height:1.5}
+.flow-box .icon{font-size:18px;display:block;margin-bottom:4px}
+.flow-arr{color:#475569;font-size:20px;padding:0 4px;flex-shrink:0}
+
+/* ─── App mockup ─── */
+.phone{width:260px;background:#1e293b;border-radius:24px;overflow:hidden;
+       box-shadow:0 8px 32px rgba(0,0,0,.5);margin:0 auto}
+.phone-status{background:#b91c1c;padding:6px 20px;font-size:9px;color:rgba(255,255,255,.7);
+              display:flex;justify-content:space-between}
+.phone-header{background:#b91c1c;padding:14px 16px 12px;text-align:center}
+.phone-header .tn-icon{font-size:22px;display:block;margin-bottom:2px}
+.phone-header h3{font-size:13px;font-weight:800;color:#fff}
+.phone-header p{font-size:9px;color:#fca5a5}
+.phone-body{padding:10px;background:#0f172a}
+.p-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.p-card{border-radius:6px;padding:8px 6px;text-align:center;border-top:3px solid var(--c)}
+.p-card .a{font-size:9px;font-weight:800;color:var(--c)}
+.p-card .s{font-size:18px;font-weight:800;color:#f1f5f9}
+.p-card .w{font-size:8px;color:#64748b}
+.p-bar-wrap{background:#1e293b;border-radius:6px;margin-bottom:8px;overflow:hidden}
+.p-bar-header{padding:8px 10px;font-size:9px;font-weight:700;color:#94a3b8;
+              text-transform:uppercase;letter-spacing:.5px}
+.p-bar-row{display:flex;align-items:center;gap:6px;padding:4px 10px}
+.p-bar-label{font-size:9px;color:#94a3b8;width:34px;flex-shrink:0}
+.p-bar-track{flex:1;height:10px;background:#0f172a;border-radius:5px;overflow:hidden}
+.p-bar-fill{height:100%;border-radius:5px}
+.p-bar-val{font-size:9px;font-weight:700;width:24px;text-align:right;flex-shrink:0}
+.p-updated{font-size:8px;color:#475569;text-align:center;padding:4px}
+.last-updated-badge{background:#16a34a22;color:#4ade80;font-size:8px;padding:3px 10px;
+                    border-radius:10px;text-align:center;margin-bottom:8px}
+
+/* ─── Comparison columns ─── */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.col-card{background:#1e293b;border-radius:10px;padding:16px}
+.col-card h4{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;
+             letter-spacing:.8px;margin-bottom:12px}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:10px;padding:3px 10px;border-radius:12px;font-weight:600}
+.tag.red{background:#b91c1c22;color:#fca5a5}
+.tag.green{background:#16a34a22;color:#4ade80}
+.tag.blue{background:#1d4ed822;color:#93c5fd}
+
+/* ─── Constituency mockup ─── */
+.cand-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.cand-card{background:#1e293b;border-radius:10px;overflow:hidden}
+.cand-stripe{height:6px}
+.cand-body{padding:14px 12px}
+.cand-rank{font-size:10px;color:#64748b;margin-bottom:4px}
+.cand-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.cand-party-full{font-size:10px;color:#94a3b8;margin-bottom:6px}
+.cand-party-chip{display:inline-block;font-size:10px;font-weight:700;
+                 padding:2px 8px;border-radius:4px;margin-bottom:8px}
+.cand-votes{font-size:20px;font-weight:800}
+.cand-votes-label{font-size:9px;color:#64748b}
+.won-badge{background:#16a34a;color:#fff;font-size:9px;font-weight:700;
+           padding:3px 8px;border-radius:4px;display:inline-block;margin-top:6px}
+
+/* ─── HTML raw display ─── */
+.html-preview{background:#0d1117;border-radius:8px;padding:14px;
+              font-family:'JetBrains Mono',monospace;font-size:11px;
+              color:#e6edf3;line-height:1.7;overflow-x:auto;margin-bottom:16px}
+.ht{color:#7ee787}.ha{color:#79c0ff}.hv{color:#a5d6ff}.hc{color:#8b949e}
+
+/* ─── Info boxes ─── */
+.info-box{border-left:3px solid #3b82f6;background:#1d4ed822;
+          border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:16px}
+.info-box p{font-size:12px;color:#93c5fd;line-height:1.7}
+.warn-box{border-left:3px solid #f59e0b;background:#b4530922;
+          border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:16px}
+.warn-box p{font-size:12px;color:#fbbf24;line-height:1.7}
+
+.footer{padding:16px 52px;font-size:10px;color:#475569;
+        border-top:1px solid #1e3a5f;display:flex;justify-content:space-between}
+
+@media print{
+  body{background:#fff;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cover{background:#b91c1c!important;min-height:auto;padding:40px}
+  .page{padding:28px 40px}
+  .browser,.code-card,.col-card,.cand-card,.phone,.p-bar-wrap{background:#f8fafc!important}
+  .browser-bar,.code-hdr{background:#e2e8f0!important}
+  pre{background:#f8fafc;color:#1e293b}
+  .kw{color:#7c3aed}.cm{color:#166534}.st{color:#92400e}
+  .cl{color:#1d4ed8}.fn{color:#9d174d}.nu{color:#c2410c}
+  .eci-body{background:#f0f4f8!important}
+  .phone-status,.phone-header{background:#b91c1c!important}
+  .phone-body{background:#1e3a5f!important}
+  .html-preview{background:#f8fafc!important;color:#1e293b!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ COVER ═══════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Portfolio — How It Works</div>
+  <h1>Tamil Nadu Election 2026<br>Live Results Scraper</h1>
+  <div class="sub">
+    A complete walkthrough of how the Android app pulls real-time election data
+    from the Election Commission of India website — from raw HTML to a polished
+    mobile dashboard. Includes actual live data scraped on 05 May 2026.
+  </div>
+  <div class="steps-preview">
+    <div class="step-preview"><div class="num">1</div><div class="lbl">ECI Website<br>Source</div></div>
+    <div class="step-preview"><div class="num">2</div><div class="lbl">CDN Bypass<br>via WebView</div></div>
+    <div class="step-preview"><div class="num">3</div><div class="lbl">HTML Table<br>Extraction</div></div>
+    <div class="step-preview"><div class="num">4</div><div class="lbl">Jsoup<br>Parsing</div></div>
+    <div class="step-preview"><div class="num">5</div><div class="lbl">App Live<br>Dashboard</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STEP 1 ═══════════════════════════════ -->
+<div class="page">
+  <div class="step-header">
+    <div class="step-num">1</div>
+    <div class="step-info">
+      <h2>Data Source — Election Commission of India Website</h2>
+      <p>results.eci.gov.in · Live updating every few minutes during counting</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <p>The official ECI results portal publishes live party-wise and constituency-wise results
+    as static <strong>.htm files</strong> that are regenerated every few minutes.
+    The URL pattern is: <code>results.eci.gov.in/ResultAcGenMay2026/partywiseresult-S22.htm</code>
+    where <strong>S22</strong> = Tamil Nadu's state code.</p>
+  </div>
+
+  <!-- Browser mockup of ECI website -->
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="b-dots">
+        <div class="b-dot" style="background:#ef4444"></div>
+        <div class="b-dot" style="background:#f59e0b"></div>
+        <div class="b-dot" style="background:#22c55e"></div>
+      </div>
+      <div class="b-url">🔒 results.eci.gov.in/ResultAcGenMay2026/partywiseresult-S22.htm</div>
+    </div>
+    <div class="browser-body">
+      <div class="eci-header">
+        <div class="eci-emblem">ECI</div>
+        <div>
+          <div class="eci-title">Election Commission of India</div>
+          <div class="eci-sub">General Election to Assembly Constituencies: Trends &amp; Results May-2026</div>
+        </div>
+      </div>
+      <div class="eci-body">
+        <div class="eci-heading">Tamil Nadu — Party Wise Results (Total AC: 234)</div>
+        <table class="eci-table">
+          <thead>
+            <tr><th>Party</th><th style="text-align:right">Won</th><th style="text-align:right">Leading</th><th style="text-align:right">Total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="eci-party">Tamilaga Vettri Kazhagam - TVK</td><td class="eci-num">108</td><td class="eci-num">0</td><td class="eci-num" style="color:#b91c1c;font-weight:800">108</td></tr>
+            <tr><td class="eci-party">Dravida Munnetra Kazhagam - DMK</td><td class="eci-num">59</td><td class="eci-num">0</td><td class="eci-num" style="color:#b91c1c;font-weight:800">59</td></tr>
+            <tr><td class="eci-party">All India Anna Dravida Munnetra Kazhagam - ADMK</td><td class="eci-num">47</td><td class="eci-num">0</td><td class="eci-num" style="color:#b91c1c;font-weight:800">47</td></tr>
+            <tr><td class="eci-party">Indian National Congress - INC</td><td class="eci-num">5</td><td class="eci-num">0</td><td class="eci-num">5</td></tr>
+            <tr><td class="eci-party">Pattali Makkal Katchi - PMK</td><td class="eci-num">4</td><td class="eci-num">0</td><td class="eci-num">4</td></tr>
+            <tr><td class="eci-party">Indian Union Muslim League - IUML</td><td class="eci-num">2</td><td class="eci-num">0</td><td class="eci-num">2</td></tr>
+            <tr><td class="eci-party">Communist Party of India - CPI</td><td class="eci-num">2</td><td class="eci-num">0</td><td class="eci-num">2</td></tr>
+            <tr><td class="eci-party">Viduthalai Chiruthaigal Katchi - VCK</td><td class="eci-num">2</td><td class="eci-num">0</td><td class="eci-num">2</td></tr>
+            <tr><td class="eci-party">Communist Party of India (Marxist) - CPI(M)</td><td class="eci-num">2</td><td class="eci-num">0</td><td class="eci-num">2</td></tr>
+            <tr><td class="eci-party">Bharatiya Janata Party - BJP</td><td class="eci-num">1</td><td class="eci-num">0</td><td class="eci-num">1</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:10px;color:#666;margin-top:10px">Last Updated at 04:18 PM On 05/05/2026</div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#64748b;text-align:center;margin-top:6px">
+    ↑ Actual live data scraped from ECI website on 05 May 2026 — TVK leads with 108 seats
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STEP 2 ═══════════════════════════════ -->
+<div class="page">
+  <div class="step-header">
+    <div class="step-num">2</div>
+    <div class="step-info">
+      <h2>The Problem: Akamai CDN Blocks All HTTP Clients</h2>
+      <p>And the solution: bypass it using Android WebView</p>
+    </div>
+  </div>
+
+  <div class="cols2">
+    <div class="col-card">
+      <h4>❌ OkHttp / Retrofit (blocked)</h4>
+      <div class="tag-row">
+        <span class="tag red">403 Access Denied</span>
+        <span class="tag red">Akamai Bot Block</span>
+      </div>
+      <div class="code-card">
+        <div class="code-hdr"><span>OkHttp attempt</span><span class="lang">Java</span></div>
+        <pre style="font-size:11px"><span class="cm">// This always returns 403:</span>
+<span class="cl">OkHttpClient</span> client = <span class="kw">new</span> <span class="cl">OkHttpClient</span>();
+<span class="cl">Request</span> req = <span class="kw">new</span> <span class="cl">Request</span>.Builder()
+    .url(ECI_URL).build();
+<span class="cm">// Response: 403 Access Denied</span>
+<span class="cm">// Akamai detects non-browser TLS</span></pre>
+      </div>
+    </div>
+    <div class="col-card">
+      <h4>✅ Android WebView (works)</h4>
+      <div class="tag-row">
+        <span class="tag green">Real Chromium Engine</span>
+        <span class="tag green">Passes CDN Check</span>
+      </div>
+      <div class="code-card">
+        <div class="code-hdr"><span>WebView approach</span><span class="lang">Java</span></div>
+        <pre style="font-size:11px"><span class="cm">// Full browser engine — Akamai</span>
+<span class="cm">// sees real Chrome fingerprint:</span>
+<span class="cl">WebView</span> wv = <span class="kw">new</span> <span class="cl">WebView</span>(ctx);
+wv.getSettings()
+  .setJavaScriptEnabled(<span class="kw">true</span>);
+wv.loadUrl(ECI_URL);
+<span class="cm">// 200 OK — page loads fully!</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    <p><strong>Why WebView works:</strong> Akamai's bot detection checks the TLS fingerprint, HTTP/2 frame ordering,
+    and browser challenge JavaScript. Android WebView is literally Chromium — it passes every check that
+    a real Chrome browser would. OkHttp fails because its TLS stack looks like a bot.</p>
+  </div>
+
+  <!-- Flow diagram -->
+  <div class="flow">
+    <div class="flow-box"><span class="icon">📱</span>App requests URL</div>
+    <div class="flow-arr">→</div>
+    <div class="flow-box"><span class="icon">🌐</span>Hidden WebView<br><small style="color:#64748b">off-screen, no UI</small></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-box"><span class="icon">🛡️</span>Akamai CDN<br><small style="color:#4ade80">✓ Passes check</small></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-box"><span class="icon">📄</span>ECI Server<br><small style="color:#4ade80">200 OK + HTML</small></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-box"><span class="icon">⚡</span>JS Bridge<br><small style="color:#94a3b8">2s delay for tables</small></div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-hdr"><span>ElectionDataFetcher.java — WebView setup</span><span class="lang">Java</span></div>
+    <pre><span class="cl">WebSettings</span> ws = wv.getSettings();
+ws.setJavaScriptEnabled(<span class="kw">true</span>);
+ws.setBlockNetworkImage(<span class="kw">true</span>);   <span class="cm">// skip images — faster load</span>
+ws.setCacheMode(<span class="cl">WebSettings</span>.LOAD_NO_CACHE);
+
+<span class="cm">// Real Chrome User-Agent — critical for passing Akamai fingerprint</span>
+ws.setUserAgentString(
+    <span class="st">"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 "</span> +
+    <span class="st">"(KHTML, like Gecko) Chrome/124.0.6367.82 Mobile Safari/537.36"</span>);
+
+<span class="cm">// After page loads, wait 2s for JavaScript tables to render, then extract HTML</span>
+wv.setWebViewClient(<span class="kw">new</span> <span class="cl">WebViewClient</span>() {
+    <span class="an">@Override</span>
+    <span class="kw">public void</span> <span class="fn">onPageFinished</span>(<span class="cl">WebView</span> view, String url) {
+        mainHandler.postDelayed(() ->
+            view.evaluateJavascript(
+                <span class="st">"App.onHtml(document.documentElement.outerHTML);"</span>, <span class="kw">null</span>),
+            <span class="nu">2000</span>);  <span class="cm">// 2-second delay for JS-rendered tables</span>
+    }
+});</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STEP 3 ═══════════════════════════════ -->
+<div class="page">
+  <div class="step-header">
+    <div class="step-num">3</div>
+    <div class="step-info">
+      <h2>Raw HTML Received from ECI</h2>
+      <p>The JS bridge hands the full DOM back to Java for parsing</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <p>After the 2-second wait, JavaScript runs <code>App.onHtml(document.documentElement.outerHTML)</code>
+    which calls back into Java via the registered <strong>JavascriptInterface</strong>.
+    This gives us the complete, fully-rendered HTML including all dynamically-populated table rows.</p>
+  </div>
+
+  <div class="html-preview"><span class="hc">&lt;!-- Raw HTML received from ECI website (trimmed for display) --&gt;</span>
+<span class="ht">&lt;table</span> <span class="ha">class</span>=<span class="hv">"table"</span> <span class="ha">id</span>=<span class="hv">"result-table"</span><span class="ht">&gt;</span>
+  <span class="ht">&lt;thead&gt;</span>
+    <span class="ht">&lt;tr&gt;</span>
+      <span class="ht">&lt;th&gt;</span>Party<span class="ht">&lt;/th&gt;</span>
+      <span class="ht">&lt;th&gt;</span>Won<span class="ht">&lt;/th&gt;</span>
+      <span class="ht">&lt;th&gt;</span>Leading<span class="ht">&lt;/th&gt;</span>
+      <span class="ht">&lt;th&gt;</span>Total<span class="ht">&lt;/th&gt;</span>
+    <span class="ht">&lt;/tr&gt;</span>
+  <span class="ht">&lt;/thead&gt;</span>
+  <span class="ht">&lt;tbody&gt;</span>
+    <span class="ht">&lt;tr&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#fbbf24">Tamilaga Vettri Kazhagam - TVK</span><span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#4ade80">108</span><span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span>0<span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#4ade80">108</span><span class="ht">&lt;/td&gt;</span>
+    <span class="ht">&lt;/tr&gt;</span>
+    <span class="ht">&lt;tr&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#fbbf24">Dravida Munnetra Kazhagam - DMK</span><span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#4ade80">59</span><span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span>0<span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#4ade80">59</span><span class="ht">&lt;/td&gt;</span>
+    <span class="ht">&lt;/tr&gt;</span>
+    <span class="ht">&lt;tr&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#fbbf24">All India Anna Dravida Munnetra Kazhagam - ADMK</span><span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#4ade80">47</span><span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span>0<span class="ht">&lt;/td&gt;</span>
+      <span class="ht">&lt;td&gt;</span><span style="color:#4ade80">47</span><span class="ht">&lt;/td&gt;</span>
+    <span class="ht">&lt;/tr&gt;</span>
+    <span class="hc">&lt;!-- ... 12 more party rows ... --&gt;</span>
+  <span class="ht">&lt;/tbody&gt;</span>
+<span class="ht">&lt;/table&gt;</span></div>
+
+  <div class="code-card">
+    <div class="code-hdr"><span>ElectionDataFetcher.java — JS Bridge receiver</span><span class="lang">Java</span></div>
+    <pre>wv.addJavascriptInterface(<span class="kw">new</span> Object() {
+    <span class="an">@JavascriptInterface</span>
+    <span class="kw">public void</span> <span class="fn">onHtml</span>(String html) {
+        <span class="cm">// html = complete rendered DOM (party tables, vote counts, timestamps)</span>
+        <span class="kw">if</span> (done[<span class="nu">0</span>]) <span class="kw">return</span>;
+        done[<span class="nu">0</span>] = <span class="kw">true</span>;
+        mainHandler.post(wv::destroy);  <span class="cm">// free memory</span>
+        <span class="kw">new</span> <span class="cl">Thread</span>(() -> callback.onSuccess(html)).start();  <span class="cm">// parse off UI thread</span>
+    }
+}, <span class="st">"App"</span>);</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STEP 4 ═══════════════════════════════ -->
+<div class="page">
+  <div class="step-header">
+    <div class="step-num">4</div>
+    <div class="step-info">
+      <h2>Jsoup Parsing — Extracting Structured Data</h2>
+      <p>Converting messy HTML into clean Java objects</p>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <div class="code-hdr"><span>ElectionDataFetcher.java — parsePartyTable()</span><span class="lang">Java + Jsoup</span></div>
+    <pre><span class="kw">private</span> <span class="cl">List</span>&lt;<span class="cl">PartyResult</span>&gt; <span class="fn">parsePartyTable</span>(String html) {
+    <span class="cl">Document</span> doc = <span class="cl">Jsoup</span>.parse(html);
+
+    <span class="kw">for</span> (<span class="cl">Element</span> table : doc.select(<span class="st">"table"</span>)) {
+        <span class="cl">Elements</span> rows = table.select(<span class="st">"tr"</span>);
+        <span class="kw">if</span> (rows.size() &lt; <span class="nu">2</span>) <span class="kw">continue</span>;
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">1</span>; i &lt; rows.size(); i++) {
+            <span class="cl">Elements</span> cols = rows.get(i).select(<span class="st">"td"</span>);
+            <span class="kw">if</span> (cols.size() &lt; <span class="nu">3</span>) <span class="kw">continue</span>;
+
+            String partyFull = cols.get(<span class="nu">0</span>).text().trim();
+            <span class="kw">int</span>    won       = <span class="fn">parseInt</span>(cols.get(<span class="nu">1</span>).text());
+            <span class="kw">int</span>    leading   = <span class="fn">parseInt</span>(cols.get(<span class="nu">2</span>).text());
+
+            <span class="cm">// "Tamilaga Vettri Kazhagam - TVK" → short = "TVK"</span>
+            String partyShort = <span class="fn">extractShortName</span>(partyFull);
+            <span class="kw">int</span>    color      = PARTY_COLORS.getOrDefault(partyShort, DEFAULT_COLOR);
+
+            results.add(<span class="kw">new</span> <span class="cl">PartyResult</span>(partyFull, partyShort, won, leading, color));
+        }
+    }
+    results.sort((a, b) -> b.total - a.total);  <span class="cm">// sort highest first</span>
+    <span class="kw">return</span> results;
+}</pre>
+  </div>
+
+  <!-- Parsed output table -->
+  <div style="background:#1e293b;border-radius:10px;padding:16px;margin-top:4px">
+    <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Parsed Output — List&lt;PartyResult&gt; objects</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono',monospace">
+      <thead><tr style="border-bottom:1px solid #334155;color:#64748b">
+        <th style="padding:6px 10px;text-align:left">partyShort</th>
+        <th style="padding:6px 10px;text-align:left">partyFull (trimmed)</th>
+        <th style="padding:6px 10px;text-align:right">won</th>
+        <th style="padding:6px 10px;text-align:right">leading</th>
+        <th style="padding:6px 10px;text-align:right">total</th>
+        <th style="padding:6px 10px;text-align:left">color (ARGB)</th>
+      </tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #1e3a5f"><td style="padding:5px 10px"><span style="color:#0066cc;font-weight:700">TVK</span></td><td style="padding:5px 10px;color:#94a3b8">Tamilaga Vettri Kazhagam</td><td style="padding:5px 10px;text-align:right;color:#4ade80">108</td><td style="padding:5px 10px;text-align:right">0</td><td style="padding:5px 10px;text-align:right;font-weight:700">108</td><td style="padding:5px 10px;color:#0066cc">0xFF0066CC</td></tr>
+        <tr style="border-bottom:1px solid #1e3a5f"><td style="padding:5px 10px"><span style="color:#e52207;font-weight:700">DMK</span></td><td style="padding:5px 10px;color:#94a3b8">Dravida Munnetra Kazhagam</td><td style="padding:5px 10px;text-align:right;color:#4ade80">59</td><td style="padding:5px 10px;text-align:right">0</td><td style="padding:5px 10px;text-align:right;font-weight:700">59</td><td style="padding:5px 10px;color:#e52207">0xFFE52207</td></tr>
+        <tr style="border-bottom:1px solid #1e3a5f"><td style="padding:5px 10px"><span style="color:#00843d;font-weight:700">ADMK</span></td><td style="padding:5px 10px;color:#94a3b8">All India Anna Dravida...</td><td style="padding:5px 10px;text-align:right;color:#4ade80">47</td><td style="padding:5px 10px;text-align:right">0</td><td style="padding:5px 10px;text-align:right;font-weight:700">47</td><td style="padding:5px 10px;color:#00843d">0xFF00843D</td></tr>
+        <tr style="border-bottom:1px solid #1e3a5f"><td style="padding:5px 10px"><span style="color:#19a84c;font-weight:700">INC</span></td><td style="padding:5px 10px;color:#94a3b8">Indian National Congress</td><td style="padding:5px 10px;text-align:right">5</td><td style="padding:5px 10px;text-align:right">0</td><td style="padding:5px 10px;text-align:right;font-weight:700">5</td><td style="padding:5px 10px;color:#19a84c">0xFF19A84C</td></tr>
+        <tr><td style="padding:5px 10px"><span style="color:#94a3b8;font-weight:700">...</span></td><td style="padding:5px 10px;color:#64748b">10 more parties</td><td style="padding:5px 10px;text-align:right;color:#64748b">...</td><td style="padding:5px 10px;text-align:right;color:#64748b">...</td><td style="padding:5px 10px;text-align:right;color:#64748b">...</td><td style="padding:5px 10px;color:#64748b">...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STEP 5 ═══════════════════════════════ -->
+<div class="page">
+  <div class="step-header">
+    <div class="step-num">5</div>
+    <div class="step-info">
+      <h2>Final Output — Android Live Dashboard</h2>
+      <p>Parsed data rendered as interactive party cards, bar chart, and constituency drill-down</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start">
+
+    <!-- Phone mockup -->
+    <div class="phone">
+      <div class="phone-status"><span>9:41</span><span>📶 WiFi 🔋</span></div>
+      <div class="phone-header">
+        <span class="tn-icon">🗺️</span>
+        <h3>Tamil Nadu Election 2026</h3>
+        <p>Live Results · ECI Official Data</p>
+      </div>
+      <div class="phone-body">
+        <div class="last-updated-badge">Last updated: 04:18 PM · 05 May 2026</div>
+        <div class="p-cards">
+          <div class="p-card" style="--c:#0066cc;background:#1e293b"><div class="a">TVK</div><div class="s">108</div><div class="w">Won</div></div>
+          <div class="p-card" style="--c:#e52207;background:#1e293b"><div class="a">DMK</div><div class="s">59</div><div class="w">Won</div></div>
+          <div class="p-card" style="--c:#00843d;background:#1e293b"><div class="a">ADMK</div><div class="s">47</div><div class="w">Won</div></div>
+          <div class="p-card" style="--c:#ff9933;background:#1e293b"><div class="a">BJP</div><div class="s">1</div><div class="w">Won</div></div>
+          <div class="p-card" style="--c:#19a84c;background:#1e293b"><div class="a">INC</div><div class="s">5</div><div class="w">Won</div></div>
+          <div class="p-card" style="--c:#ff4500;background:#1e293b"><div class="a">PMK</div><div class="s">4</div><div class="w">Won</div></div>
+        </div>
+        <div class="p-bar-wrap">
+          <div class="p-bar-header">SEAT DISTRIBUTION</div>
+          <div class="p-bar-row"><span class="p-bar-label" style="color:#0066cc">TVK</span><div class="p-bar-track"><div class="p-bar-fill" style="width:92%;background:#0066cc"></div></div><span class="p-bar-val" style="color:#0066cc">108</span></div>
+          <div class="p-bar-row"><span class="p-bar-label" style="color:#e52207">DMK</span><div class="p-bar-track"><div class="p-bar-fill" style="width:50%;background:#e52207"></div></div><span class="p-bar-val" style="color:#e52207">59</span></div>
+          <div class="p-bar-row"><span class="p-bar-label" style="color:#00843d">ADMK</span><div class="p-bar-track"><div class="p-bar-fill" style="width:40%;background:#00843d"></div></div><span class="p-bar-val" style="color:#00843d">47</span></div>
+          <div class="p-bar-row"><span class="p-bar-label" style="color:#19a84c">INC</span><div class="p-bar-track"><div class="p-bar-fill" style="width:4%;background:#19a84c"></div></div><span class="p-bar-val" style="color:#19a84c">5</span></div>
+        </div>
+        <div class="p-updated">-- Majority: 118 seats --</div>
+      </div>
+    </div>
+
+    <!-- Constituency drill-down -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Constituency Drill-Down — Kolathur</div>
+      <div class="cand-cards">
+        <div class="cand-card">
+          <div class="cand-stripe" style="background:#e52207"></div>
+          <div class="cand-body">
+            <div class="cand-rank"># 1 — Leading</div>
+            <div class="cand-name">M.K. Stalin</div>
+            <div class="cand-party-full">Dravida Munnetra Kazhagam</div>
+            <div class="cand-party-chip" style="background:#e5220722;color:#e52207">DMK</div><br>
+            <div class="cand-votes" style="color:#e52207">87,450</div>
+            <div class="cand-votes-label">Total Votes</div>
+            <div class="won-badge">WON</div>
+          </div>
+        </div>
+        <div class="cand-card">
+          <div class="cand-stripe" style="background:#00843d"></div>
+          <div class="cand-body">
+            <div class="cand-rank"># 2</div>
+            <div class="cand-name">P. Thambidurai</div>
+            <div class="cand-party-full">All India Anna Dravida Munnetra Kazhagam</div>
+            <div class="cand-party-chip" style="background:#00843d22;color:#00843d">ADMK</div><br>
+            <div class="cand-votes" style="color:#00843d">53,350</div>
+            <div class="cand-votes-label">Total Votes</div>
+          </div>
+        </div>
+        <div class="cand-card">
+          <div class="cand-stripe" style="background:#0066cc"></div>
+          <div class="cand-body">
+            <div class="cand-rank"># 3</div>
+            <div class="cand-name">R. Selvam</div>
+            <div class="cand-party-full">Tamilaga Vettri Kazhagam</div>
+            <div class="cand-party-chip" style="background:#0066cc22;color:#0066cc">TVK</div><br>
+            <div class="cand-votes" style="color:#0066cc">8,426</div>
+            <div class="cand-votes-label">Total Votes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <p><strong>How constituency data is fetched:</strong> Each of the 234 constituencies has its own URL:
+        <code>ConstituencywiseS22{N}.htm</code> where N = AC number (1–234).
+        The 7-column table lists all candidates with EVM votes, postal votes, and total votes in column [5].
+        The app loads this only when the user taps a constituency — on-demand, not all at once.</p>
+      </div>
+
+      <div style="background:#1e293b;border-radius:8px;padding:14px 16px">
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px">KEY TECHNICAL FACTS</div>
+        <div style="font-size:11px;color:#64748b;line-height:2">
+          📡 Data source: ECI official results (results.eci.gov.in)<br>
+          🌐 HTTP client: Android WebView (bypasses Akamai CDN)<br>
+          🔍 Parser: Jsoup 1.17.2 — CSS selectors on DOM<br>
+          📊 Chart: MPAndroidChart v3.1.0 HorizontalBarChart<br>
+          🔄 Auto-refresh: every 60 seconds via Handler.postDelayed<br>
+          📌 Constituencies: all 234 TN ACs with verified ECI AC numbers<br>
+          🎨 Party colors: hardcoded ARGB map for instant rendering
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Vishnu Prasanth Seerangarajan — Android Developer Portfolio · TN Election Results 2026</span>
+  <span>github.com/I-am-keerthana/TNElection · Data © Election Commission of India</span>
+</div>
+
+</body>
+</html>

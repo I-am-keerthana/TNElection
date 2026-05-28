@@ -1,0 +1,46 @@
+ac_number,constituency,district,candidate,party,evm_votes,postal_votes,total_votes,status
+1,Gummidipoondi,Tiruvallur,R. Krishnamurthy,DMK,54820,320,55140,WON
+1,Gummidipoondi,Tiruvallur,S. Rajendran,ADMK,38640,210,38850,LOST
+1,Gummidipoondi,Tiruvallur,V. Anand,BJP,6540,18,6558,LOST
+2,Ponneri,Tiruvallur,A. Muruganantham,DMK,61200,415,61615,WON
+2,Ponneri,Tiruvallur,T. Selvam,ADMK,40100,198,40298,LOST
+2,Ponneri,Tiruvallur,K. Rajan,NTK,9800,22,9822,LOST
+3,Tiruttani,Tiruvallur,P. Subramaniam,INC,47300,280,47580,WON
+3,Tiruttani,Tiruvallur,G. Venkatesh,ADMK,42100,175,42275,LOST
+3,Tiruttani,Tiruvallur,M. Dinesh,TVK,11200,44,11244,LOST
+8,Harbour,Chennai,S. Subramanian,DMK,52520,320,52840,WON
+8,Harbour,Chennai,R. Anand,ADMK,38420,220,38640,LOST
+8,Harbour,Chennai,P. Kumar,NTK,7840,28,7868,LOST
+9,Chepauk-Thiruvallikeni,Chennai,T. Rajkumar,INC,48100,220,48320,WON
+9,Chepauk-Thiruvallikeni,Chennai,A. Senthil,ADMK,39160,210,39370,LOST
+9,Chepauk-Thiruvallikeni,Chennai,S. Mohan,BJP,6840,22,6862,LOST
+14,Kolathur,Chennai,M.K. Stalin,DMK,87120,330,87450,WON
+14,Kolathur,Chennai,P. Thambidurai,ADMK,53180,170,53350,LOST
+14,Kolathur,Chennai,R. Selvam,TVK,8400,26,8426,LOST
+18,Anna Nagar,Chennai,P. Viswanathan,DMK,62100,200,62300,WON
+18,Anna Nagar,Chennai,K. Jayaraj,ADMK,42340,160,42500,LOST
+18,Anna Nagar,Chennai,S. Kumar,BJP,9800,42,9842,LOST
+58,Coimbatore South,Coimbatore,L. Murugan,BJP,72400,580,72980,WON
+58,Coimbatore South,Coimbatore,K. Subramanian,DMK,54200,420,54620,LOST
+58,Coimbatore South,Coimbatore,T. Annamalai,NTK,18600,62,18662,LOST
+78,Madurai Central,Madurai,S. Venkatesan,DMK,58400,310,58710,WON
+78,Madurai Central,Madurai,R. Palaniswami,ADMK,44100,190,44290,LOST
+78,Madurai Central,Madurai,A. Rahman,IUML,8400,28,8428,LOST
+100,Salem West,Salem,T. Moorthy,ADMK,61800,340,62140,WON
+100,Salem West,Salem,K. Anbalagan,DMK,48600,280,48880,LOST
+100,Salem West,Salem,P. Selvam,NTK,12400,38,12438,LOST
+140,Thanjavur,Thanjavur,M. Arulanantham,DMK,56200,290,56490,WON
+140,Thanjavur,Thanjavur,S. Palaniappan,ADMK,43800,210,44010,LOST
+140,Thanjavur,Thanjavur,R. Kumar,TVK,9200,32,9232,LOST
+180,Tirunelveli,Tirunelveli,K. Shanmugam,DMK,64100,380,64480,WON
+180,Tirunelveli,Tirunelveli,A. John,ADMK,48200,240,48440,LOST
+180,Tirunelveli,Tirunelveli,P. Raja,NTK,14800,44,14844,LOST
+223,Alangulam,Tirunelveli,S. Rajkumar,DMK,52400,280,52680,WON
+223,Alangulam,Tirunelveli,T. Moorthy,ADMK,39800,180,39980,LOST
+223,Alangulam,Tirunelveli,R. Anbu,NTK,11200,30,11230,LOST
+230,Nagercoil,Kanyakumari,A. Nesakumar,INC,58600,420,59020,WON
+230,Nagercoil,Kanyakumari,S. Rajan,ADMK,49200,310,49510,LOST
+230,Nagercoil,Kanyakumari,K. Thomas,BJP,8400,38,8438,LOST
+234,Killiyoor,Kanyakumari,P. Satheesh,DMK,47200,260,47460,WON
+234,Killiyoor,Kanyakumari,R. James,ADMK,38900,190,39090,LOST
+234,Killiyoor,Kanyakumari,M. Arockia,INC,7800,22,7822,LOST

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Code Sample — TN Election Scraper</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;padding:0}
+
+  .cover{
+    background:linear-gradient(135deg,#b91c1c,#7f1d1d);
+    padding:48px 52px 40px; min-height:220px;
+    display:flex;flex-direction:column;justify-content:flex-end;
+  }
+  .cover h1{font-size:26px;font-weight:800;letter-spacing:.3px;margin-bottom:8px}
+  .cover .sub{font-size:13px;color:#fca5a5}
+  .cover .tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .tag{background:rgba(255,255,255,.15);color:#fff;font-size:11px;
+       font-weight:600;padding:4px 12px;border-radius:20px}
+
+  .section{padding:32px 52px}
+  .section-title{font-size:11px;font-weight:700;color:#e52207;
+                 text-transform:uppercase;letter-spacing:1.2px;margin-bottom:20px;
+                 display:flex;align-items:center;gap:10px}
+  .section-title::after{content:'';flex:1;height:1px;background:#1e3a5f}
+
+  .desc{font-size:13.5px;color:#94a3b8;line-height:1.8;margin-bottom:24px}
+
+  /* Code block */
+  .code-card{background:#1e293b;border-radius:10px;overflow:hidden;margin-bottom:24px}
+  .code-header{background:#0f172a;padding:10px 18px;display:flex;
+               align-items:center;justify-content:space-between}
+  .code-header .filename{font-family:'JetBrains Mono',monospace;font-size:12px;color:#64748b}
+  .code-header .lang{font-size:10px;color:#475569;background:#1e293b;
+                     padding:2px 8px;border-radius:4px}
+  .dots{display:flex;gap:6px}
+  .dot{width:11px;height:11px;border-radius:50%}
+  pre{padding:20px;font-family:'JetBrains Mono',monospace;
+      font-size:12.5px;line-height:1.8;overflow-x:auto;tab-size:4}
+
+  /* Syntax colors */
+  .kw{color:#c084fc}   /* keywords */
+  .cm{color:#4ade80}   /* comments */
+  .st{color:#fbbf24}   /* strings */
+  .cl{color:#60a5fa}   /* class names */
+  .fn{color:#f472b6}   /* method names */
+  .nu{color:#fb923c}   /* numbers */
+  .an{color:#34d399}   /* annotations */
+
+  /* Architecture diagram */
+  .arch{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+        border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;margin-bottom:24px}
+  .arch-box{padding:20px 16px;text-align:center;border-right:1px solid #1e3a5f}
+  .arch-box:last-child{border-right:none}
+  .arch-box .icon{font-size:22px;margin-bottom:8px}
+  .arch-box .name{font-size:12px;font-weight:700;color:#f1f5f9;margin-bottom:4px}
+  .arch-box .detail{font-size:10px;color:#64748b;line-height:1.5}
+  .arch-arrow{display:flex;align-items:center;justify-content:center;
+              color:#475569;font-size:18px;padding:0 4px}
+
+  .highlight-box{background:#1e3a5f;border-left:3px solid #e52207;
+                 border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:16px}
+  .highlight-box p{font-size:12.5px;color:#94a3b8;line-height:1.7}
+  .highlight-box strong{color:#f1f5f9}
+
+  .footer{padding:20px 52px 32px;font-size:10px;color:#475569;
+          border-top:1px solid #1e3a5f;display:flex;justify-content:space-between}
+
+  @media print{
+    body{background:#fff;color:#1e293b}
+    .code-card,.section,.cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .cover{background:#b91c1c!important}
+    .code-card{background:#f8fafc!important}
+    .code-header{background:#e2e8f0!important}
+    pre{background:#f8fafc;color:#1e293b}
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <h1>Tamil Nadu Election Results Scraper</h1>
+  <div class="sub">Android Java · WebView-based CDN bypass · Real-time ECI data parsing</div>
+  <div class="tags">
+    <span class="tag">Android Java</span>
+    <span class="tag">WebView</span>
+    <span class="tag">Jsoup HTML Parsing</span>
+    <span class="tag">Akamai CDN Bypass</span>
+    <span class="tag">JavascriptInterface</span>
+    <span class="tag">MPAndroidChart</span>
+  </div>
+</div>
+
+<!-- Architecture -->
+<div class="section">
+  <div class="section-title">System Architecture</div>
+  <div class="arch">
+    <div class="arch-box">
+      <div class="icon">📱</div>
+      <div class="name">Android App</div>
+      <div class="detail">MainActivity triggers fetch on load &amp; every 60s auto-refresh</div>
+    </div>
+    <div class="arch-box" style="background:#1e293b">
+      <div class="icon">🌐</div>
+      <div class="name">Hidden WebView</div>
+      <div class="detail">Real browser engine bypasses Akamai bot detection. JS-rendered tables load fully.</div>
+    </div>
+    <div class="arch-box">
+      <div class="icon">⚡</div>
+      <div class="name">JS Bridge</div>
+      <div class="detail">JavascriptInterface extracts outerHTML after 2s post-load delay</div>
+    </div>
+    <div class="arch-box" style="background:#1e293b">
+      <div class="icon">🔍</div>
+      <div class="name">Jsoup Parser</div>
+      <div class="detail">Parses HTML tables. Extracts party names, seats won/leading, vote counts</div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <p><strong>Key challenge solved:</strong> ECI's results.eci.gov.in is protected by Akamai CDN which blocks all
+    non-browser HTTP clients (OkHttp, Retrofit, curl all return 403 Access Denied). Solution:
+    use Android's <strong>WebView</strong> — a full Chromium browser engine that passes Akamai's TLS fingerprint
+    and browser challenge checks. After page load, JavaScript is injected to extract the fully-rendered HTML.</p>
+  </div>
+</div>
+
+<!-- Code: WebView loader -->
+<div class="section" style="padding-top:0">
+  <div class="section-title">Core: WebView HTML Loader with JS Bridge</div>
+  <div class="desc">
+    The <code style="color:#f472b6">loadUrl()</code> method creates a hidden WebView, waits 2 seconds after
+    page load for JavaScript tables to populate, then injects a JS snippet to hand the full HTML back
+    to Java via a registered <code style="color:#f472b6">JavascriptInterface</code>.
+  </div>
+
+  <div class="code-card">
+    <div class="code-header">
+      <div class="dots">
+        <div class="dot" style="background:#ef4444"></div>
+        <div class="dot" style="background:#f59e0b"></div>
+        <div class="dot" style="background:#22c55e"></div>
+      </div>
+      <div class="filename">ElectionDataFetcher.java — loadUrl()</div>
+      <div class="lang">Java</div>
+    </div>
+    <pre><span class="an">@SuppressLint</span>({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+<span class="kw">private void</span> <span class="fn">loadUrl</span>(<span class="kw">final</span> String url, <span class="kw">final</span> HtmlLoadCallback callback) {
+    mainHandler.post(() -> {
+        <span class="kw">final</span> <span class="cl">WebView</span> wv = <span class="kw">new</span> <span class="cl">WebView</span>(appContext);
+        <span class="cl">WebSettings</span> ws = wv.getSettings();
+        ws.setJavaScriptEnabled(<span class="kw">true</span>);
+        ws.setDomStorageEnabled(<span class="kw">true</span>);
+        ws.setBlockNetworkImage(<span class="kw">true</span>);   <span class="cm">// skip images — faster load</span>
+        ws.setCacheMode(<span class="cl">WebSettings</span>.LOAD_NO_CACHE);
+
+        <span class="cm">// Real Chrome UA — passes Akamai bot fingerprint checks</span>
+        ws.setUserAgentString(
+            <span class="st">"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 "</span> +
+            <span class="st">"(KHTML, like Gecko) Chrome/124.0.6367.82 Mobile Safari/537.36"</span>);
+
+        <span class="kw">final boolean</span>[] done = {<span class="kw">false</span>};
+
+        <span class="cm">// Hard 20s timeout — calls onError if page never loads</span>
+        mainHandler.postDelayed(() -> {
+            <span class="kw">if</span> (!done[<span class="nu">0</span>]) {
+                done[<span class="nu">0</span>] = <span class="kw">true</span>;
+                wv.stopLoading(); wv.destroy();
+                callback.onError(<span class="st">"Timed out. Check internet connection."</span>);
+            }
+        }, <span class="nu">20_000</span>);
+
+        <span class="cm">// JS bridge — Java method callable from JavaScript</span>
+        wv.addJavascriptInterface(<span class="kw">new</span> Object() {
+            <span class="an">@JavascriptInterface</span>
+            <span class="kw">public void</span> <span class="fn">onHtml</span>(String html) {
+                <span class="kw">if</span> (done[<span class="nu">0</span>]) <span class="kw">return</span>;
+                done[<span class="nu">0</span>] = <span class="kw">true</span>;
+                mainHandler.post(wv::destroy);
+                <span class="cm">// Parse HTML on background thread — never block UI</span>
+                <span class="kw">new</span> <span class="cl">Thread</span>(() -> callback.onSuccess(html != <span class="kw">null</span> ? html : <span class="st">""</span>)).start();
+            }
+        }, <span class="st">"App"</span>);
+
+        wv.setWebViewClient(<span class="kw">new</span> <span class="cl">WebViewClient</span>() {
+            <span class="an">@Override</span>
+            <span class="kw">public void</span> <span class="fn">onPageFinished</span>(<span class="cl">WebView</span> view, String pageUrl) {
+                <span class="cm">// Wait 2s for JavaScript tables to fully populate after DOM ready</span>
+                mainHandler.postDelayed(() -> {
+                    <span class="kw">if</span> (!done[<span class="nu">0</span>]) {
+                        view.evaluateJavascript(
+                            <span class="st">"App.onHtml(document.documentElement.outerHTML);"</span>, <span class="kw">null</span>);
+                    }
+                }, <span class="nu">2000</span>);
+            }
+        });
+        wv.loadUrl(url);
+    });
+}</pre>
+  </div>
+</div>
+
+<!-- Code: Parser -->
+<div class="section" style="padding-top:0">
+  <div class="section-title">HTML Parser — Constituency Vote Extraction</div>
+  <div class="desc">
+    Parses the 7-column ECI constituency table. Column [5] is Total Votes (EVM + postal).
+    Automatically identifies the leading candidate and handles NOTA exclusion.
+  </div>
+  <div class="code-card">
+    <div class="code-header">
+      <div class="dots">
+        <div class="dot" style="background:#ef4444"></div>
+        <div class="dot" style="background:#f59e0b"></div>
+        <div class="dot" style="background:#22c55e"></div>
+      </div>
+      <div class="filename">ElectionDataFetcher.java — parseCandidateTable()</div>
+      <div class="lang">Java + Jsoup</div>
+    </div>
+    <pre><span class="kw">private</span> <span class="cl">List</span>&lt;<span class="cl">CandidateResult</span>&gt; <span class="fn">parseCandidateTable</span>(String html) {
+    <span class="cl">List</span>&lt;<span class="cl">CandidateResult</span>&gt; results = <span class="kw">new</span> <span class="cl">ArrayList</span>&lt;&gt;();
+    <span class="cl">Document</span> doc = <span class="cl">Jsoup</span>.parse(html);
+
+    <span class="cm">// Find the 7-column result table (col[0] = serial number, col[5] = Total Votes)</span>
+    <span class="kw">for</span> (<span class="cl">Element</span> table : doc.select(<span class="st">"table"</span>)) {
+        <span class="cl">Elements</span> rows = table.select(<span class="st">"tr"</span>);
+        <span class="kw">if</span> (rows.size() &lt; <span class="nu">2</span>) <span class="kw">continue</span>;
+
+        <span class="cl">Element</span> firstDataRow = rows.get(<span class="nu">1</span>);
+        <span class="cl">Elements</span> cols = firstDataRow.select(<span class="st">"td"</span>);
+        <span class="kw">if</span> (cols.size() &lt; <span class="nu">6</span>) <span class="kw">continue</span>;
+
+        <span class="cm">// Verify col[0] is a serial number (numeric)</span>
+        <span class="kw">if</span> (!cols.get(<span class="nu">0</span>).text().trim().matches(<span class="st">"\\d+"</span>)) <span class="kw">continue</span>;
+
+        <span class="kw">int</span> maxVotes = <span class="nu">0</span>;
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">1</span>; i &lt; rows.size(); i++) {
+            cols = rows.get(i).select(<span class="st">"td"</span>);
+            <span class="kw">if</span> (cols.size() &lt; <span class="nu">6</span>) <span class="kw">continue</span>;
+
+            String candidate  = cols.get(<span class="nu">1</span>).text().trim();
+            String partyFull  = cols.get(<span class="nu">2</span>).text().trim();
+            String totalVotes = cols.get(<span class="nu">5</span>).text().replaceAll(<span class="st">"[^0-9]"</span>, <span class="st">""</span>);
+
+            <span class="kw">if</span> (candidate.isEmpty() || partyFull.equals(<span class="st">"None of the Above"</span>)) <span class="kw">continue</span>;
+
+            <span class="kw">int</span> votes = totalVotes.isEmpty() ? <span class="nu">0</span> : Integer.parseInt(totalVotes);
+            String partyShort = <span class="fn">extractShortName</span>(partyFull);
+            <span class="kw">int</span>    color     = PARTY_COLORS.getOrDefault(partyShort, DEFAULT_COLOR);
+
+            <span class="cl">CandidateResult</span> cr = <span class="kw">new</span> <span class="cl">CandidateResult</span>(candidate, partyFull, partyShort, votes, color);
+            <span class="kw">if</span> (votes > maxVotes) { maxVotes = votes; }
+            results.add(cr);
+        }
+        <span class="cm">// Mark leading candidate</span>
+        results.stream().filter(r -> r.votes == maxVotes).findFirst()
+               .ifPresent(r -> r.isWinning = <span class="kw">true</span>);
+        <span class="kw">break</span>;
+    }
+    results.sort((a, b) -> b.votes - a.votes);  <span class="cm">// highest votes first</span>
+    <span class="kw">return</span> results;
+}</pre>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Keerthana — Android Developer Portfolio</span>
+  <span>github.com/I-am-keerthana/TNElection</span>
+</div>
+
+</body>
+</html>
